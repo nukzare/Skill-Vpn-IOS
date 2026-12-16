@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<style>
+  :root {
+    --accent: #7c3aed;
+    --accent-rgb: 124, 58, 237;
+    --accent-light: #a78bfa;
+    --accent-dark: #5b21b6;
+    --accent-glow: rgba(124, 58, 237, 0.42);
+    --accent-soft: rgba(124, 58, 237, 0.16);
+    --border: rgba(124, 58, 237, 0.25);
+
+    --bg-main: #0b0b12;
+    --bg-nav: #0f0f19;
+    --bg-card: #161624;
+    --bg-card-hover: #1e1e31;
+    --bg-input: #12121e;
+    --bg-chip: #12121e;
+    --bg-log: #0d0d16;
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --divider: rgba(255, 255, 255, 0.06);
+
+    --green: #22c55e;
+    --green-glow: rgba(34, 197, 94, 0.42);
+    --text: #f3f4f6;
+    --text-strong: #ffffff;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --power-bg: linear-gradient(145deg, #1b1b2e, #12121f);
+  }
+
+  body[data-theme="light"] {
+    --bg-main: #f3f5fa;
+    --bg-nav: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f4fb;
+    --bg-input: #eef1f7;
+    --bg-chip: #f2f4fa;
+    --bg-log: #eef1f7;
+    --border-soft: rgba(15, 23, 42, 0.09);
+    --divider: rgba(15, 23, 42, 0.06);
+
+    --text: #111827;
+    --text-strong: #030712;
+    --text-muted: #4b5563;
+    --text-dim: #6b7280;
+    --power-bg: linear-gradient(145deg, #ffffff, #e9edf7);
+  }
+
+  body[data-atmo="blizzard"] { --atmo-tint: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.24), transparent 58%), radial-gradient(circle at 80% 80%, rgba(147, 197, 253, 0.16), transparent 58%); }
+  body[data-atmo="halloween"] { --atmo-tint: radial-gradient(circle at 25% 20%, rgba(249, 115, 22, 0.24), transparent 55%), radial-gradient(circle at 80% 75%, rgba(147, 51, 234, 0.26), transparent 58%); }
+  body[data-atmo="summer"] { --atmo-tint: radial-gradient(circle at 75% 15%, rgba(250, 204, 21, 0.26), transparent 55%), radial-gradient(circle at 20% 85%, rgba(251, 146, 60, 0.2), transparent 55%); }
+  body[data-atmo="snow"] { --atmo-tint: radial-gradient(circle at 50% 10%, rgba(186, 230, 253, 0.22), transparent 55%), radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.16), transparent 55%); }
+  body[data-atmo="leaves"] { --atmo-tint: radial-gradient(circle at 30% 15%, rgba(234, 88, 12, 0.22), transparent 55%), radial-gradient(circle at 75% 85%, rgba(217, 119, 6, 0.2), transparent 55%); }
+  body[data-atmo="rain"] { --atmo-tint: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.22), transparent 58%), radial-gradient(circle at 85% 90%, rgba(30, 64, 175, 0.18), transparent 55%); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg-main); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    overflow: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .ambient-layer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: var(--atmo-tint, none);
+  }
+  body.glass-mode .ambient-layer {
+    background:
+      var(--atmo-tint, radial-gradient(circle at 18% 18%, rgba(var(--accent-rgb), 0.28), transparent 52%)),
+      radial-gradient(circle at 18% 18%, rgba(var(--accent-rgb), 0.25), transparent 52%),
+      radial-gradient(circle at 82% 82%, rgba(var(--accent-rgb), 0.22), transparent 55%);
+  }
+
+  #fxCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 90; pointer-events: none;
+  }
+
+  body.glass-mode .sub-card,
+  body.glass-mode .settings-card,
+  body.glass-mode .design-card,
+  body.glass-mode .selected-card,
+  body.glass-mode .modal {
+    background: rgba(25, 25, 42, 0.54);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  body.glass-mode .bottom-nav {
+    background: rgba(15, 15, 25, 0.65);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  body[data-theme="light"].glass-mode .sub-card,
+  body[data-theme="light"].glass-mode .settings-card,
+  body[data-theme="light"].glass-mode .design-card,
+  body[data-theme="light"].glass-mode .selected-card,
+  body[data-theme="light"].glass-mode .modal {
+    background: rgba(255, 255, 255, 0.64);
+    border-color: rgba(255, 255, 255, 0.9);
+  }
+  body[data-theme="light"].glass-mode .bottom-nav { background: rgba(255, 255, 255, 0.72); }
+
+  .shell {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    height: 100%; width: 100%;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .topbar {
+    height: 54px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; color: #fff;
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .brand-title { font-size: 17px; font-weight: 700; color: var(--text-strong); letter-spacing: 0.3px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); border-color: var(--accent); color: var(--text-strong); }
+  .icon-btn.spinning svg, .mini-btn.spinning svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .pages { flex: 1; position: relative; overflow: hidden; }
+  .page {
+    position: absolute; inset: 0;
+    display: none; flex-direction: column;
+    padding: 8px 16px 14px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .page.active { display: flex; }
+
+  /* Вкладка 1: Главная (Подключение) */
+  .home-page {
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px; padding-bottom: 18px;
+    background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.14) 0%, transparent 62%);
+  }
+  .pill-badge {
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+  }
+  .power-area { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .power-ring {
+    width: 210px; height: 210px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.18), transparent 70%);
+    transition: all 0.3s ease;
+  }
+  .power-ring.connected { background: radial-gradient(circle, rgba(34, 197, 94, 0.22), transparent 72%); }
+  .power-ring.connecting { animation: pulseRing 1.3s ease-in-out infinite; }
+  @keyframes pulseRing { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+  .power-btn {
+    width: 156px; height: 156px; border-radius: 50%;
+    border: 2px solid rgba(var(--accent-rgb), 0.45);
+    background: var(--power-bg); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 38px rgba(var(--accent-rgb), 0.28);
+    transition: all 0.22s ease;
+  }
+  .power-btn:active { transform: scale(0.95); }
+  .power-btn.connected {
+    border-color: #4ade80;
+    background: linear-gradient(145deg, #16a34a, #14532d);
+    color: #fff;
+    box-shadow: 0 0 46px var(--green-glow);
+  }
+
+  .conn-status { text-align: center; display: flex; flex-direction: column; gap: 4px; min-height: 44px; }
+  .status-main { font-size: 16px; font-weight: 700; color: var(--text-muted); }
+  .status-main.ok { color: #22c55e; }
+  .status-main.err { color: #ef4444; font-size: 13px; max-width: 310px; }
+  .status-sub { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+  .home-bottom { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .selected-card {
+    width: 100%; padding: 12px 14px; border-radius: 14px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .selected-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .flag-badge {
+    width: 30px; height: 30px; border-radius: 50%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; border: 1px solid var(--border-soft); background: var(--divider);
+  }
+  .srv-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .srv-name { font-size: 14px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srv-meta { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ping-test-btn {
+    width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #fff; font-size: 14.5px; font-weight: 600;
+    box-shadow: 0 4px 18px var(--accent-glow);
+  }
+  .ping-test-btn:active { transform: scale(0.98); }
+
+  /* Вкладка 2: Серверы */
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    flex: 1; padding: 11px 13px; border-radius: 11px;
+    border: 1px solid var(--border-soft); background: var(--bg-input);
+    color: var(--text); font-size: 14px; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .sub-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+  }
+  .sub-header {
+    padding: 13px 14px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sub-name { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+  .sub-meta-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .sub-actions { display: flex; gap: 6px; }
+  .mini-btn {
+    width: 32px; height: 32px; border-radius: 9px; border: none;
+    background: var(--divider); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .sub-stats {
+    margin: 0 12px 12px; padding: 11px 12px; border-radius: 11px;
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1px solid rgba(var(--accent-rgb), 0.22);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-cell { display: flex; flex-direction: column; gap: 2px; }
+  .stat-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
+  .stat-val { font-size: 12.5px; font-weight: 700; color: var(--text-strong); }
+  .stat-val.accent { color: var(--accent); }
+  .progress-track { width: 100%; height: 6px; border-radius: 4px; background: var(--divider); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 4px; }
+  .announce-box { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; text-align: center; white-space: pre-line; padding-top: 6px; border-top: 1px solid var(--divider); }
+
+  .renew-btn {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--text-strong); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .renew-btn:active { background: var(--accent); color: #fff; }
+
+  .server-list { display: flex; flex-direction: column; border-top: 1px solid var(--border-soft); }
+  .server-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; gap: 10px; border-bottom: 1px solid var(--divider);
+  }
+  .server-row:last-child { border-bottom: none; }
+  .server-row.selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .srv-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+  .srv-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .ping-badge { font-size: 11.5px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: var(--divider); color: var(--text-dim); }
+  .ping-badge.good { color: #22c55e; background: rgba(34, 197, 94, 0.14); }
+  .ping-badge.mid  { color: #eab308; background: rgba(234, 179, 8, 0.15); }
+  .ping-badge.bad  { color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+
+  /* Вкладка 3: Настройки + Дизайн */
+  .subtabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--bg-input); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--border-soft); margin-bottom: 12px; flex-shrink: 0;
+  }
+  .subtab-btn {
+    padding: 9px; border-radius: 9px; border: none; background: transparent;
+    color: var(--text-muted); font-size: 13.5px; font-weight: 600;
+  }
+  .subtab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 12px var(--accent-glow); }
+  .settings-pane { display: none; flex-direction: column; }
+  .settings-pane.active { display: flex; }
+
+  .settings-card, .design-card {
+    background: var(--bg-card); border: 1px solid var(--border-soft);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .settings-card { padding: 4px 14px; }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; gap: 12px; border-bottom: 1px solid var(--divider);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-title { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+  .setting-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .setting-select {
+    background: var(--bg-input); color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 10px; font-size: 13px; outline: none;
+  }
+
+  .design-card { display: flex; flex-direction: column; gap: 11px; }
+  .design-card.row-card { flex-direction: row; align-items: center; justify-content: space-between; }
+  .design-title { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+  .design-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .span-2 { grid-column: span 2; }
+
+  .chip-btn {
+    padding: 11px 8px; border-radius: 11px;
+    border: 1px solid var(--border-soft); background: var(--bg-chip);
+    color: var(--text); font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .chip-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text-strong); }
+
+  .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .color-swatch { width: 34px; height: 34px; border-radius: 10px; border: 2px solid transparent; }
+  .color-swatch.active { border-color: var(--text-strong); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45); }
+  .custom-color-btn {
+    position: relative; height: 34px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--border-soft); background: var(--bg-chip); color: var(--text);
+    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; overflow: hidden;
+  }
+  .custom-color-preview { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); }
+  .custom-color-btn input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+
+  .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; border-radius: 26px; background: rgba(107, 114, 128, 0.35); transition: 0.25s; }
+  .slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px; border-radius: 50%; background: #fff; transition: 0.25s; }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  .reset-design-btn {
+    width: 100%; padding: 13px; border-radius: 14px;
+    border: 1px solid var(--border-soft); background: var(--bg-card);
+    color: var(--text); font-size: 13.5px; font-weight: 600; margin-bottom: 12px;
+  }
+
+  /* Вкладка 4: Логи */
+  .log-box {
+    flex: 1; background: var(--bg-log); border: 1px solid var(--border-soft);
+    border-radius: 14px; padding: 12px; font-family: Menlo, monospace; font-size: 11.5px;
+    color: var(--text); white-space: pre-wrap; word-break: break-all;
+    overflow-y: auto; user-select: text; -webkit-user-select: text;
+  }
+
+  /* Нижняя навигация iOS */
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-nav);
+    border-top: 1px solid var(--border-soft);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+  .nav-item {
+    border: none; background: transparent; color: var(--text-dim);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 600; padding: 4px 0;
+  }
+  .nav-item.active { color: var(--accent); }
+
+  /* Модальное окно подписки */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 380px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal h3 { margin: 0; font-size: 16px; color: var(--text-strong); }
+  .modal input {
+    width: 100%; padding: 12px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--bg-input);
+    color: var(--text); font-size: 14px; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-ghost { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-soft); background: transparent; color: var(--text-muted); font-weight: 600; }
+  .btn-primary { padding: 10px 18px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; }
+  .empty-state { text-align: center; padding: 28px 14px; color: var(--text-dim); font-size: 13px; }
+</style>
+</head>
+<body data-theme="dark" data-atmo="none">
+<div class="ambient-layer"></div>
+<canvas id="fxCanvas"></canvas>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand-badge">S</div>
+      <div class="brand-title">SKILL VPN</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" title="Добавить подписку" onclick="openSubModal()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="pages">
+    <!-- Страница 1: Главная -->
+    <section id="page-home" class="page home-page active">
+      <div class="pill-badge">Xray Core • iOS TUN</div>
+
+      <div class="power-area">
+        <div id="powerRing" class="power-ring">
+          <button id="powerBtn" class="power-btn" onclick="toggleVpn()">
+            <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+              <line x1="12" y1="2" x2="12" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="conn-status">
+          <div id="statusMain" class="status-main">Отключено</div>
+          <div id="statusSub" class="status-sub">Нажмите для подключения</div>
+        </div>
+      </div>
+
+      <div class="home-bottom">
+        <div class="selected-card" onclick="switchPage('servers')">
+          <div class="selected-left">
+            <div id="selectedFlag" class="flag-badge"></div>
+            <div class="srv-info">
+              <div id="selectedName" class="srv-name">Сервер не выбран</div>
+              <div id="selectedMeta" class="srv-meta">Нажмите, чтобы выбрать локацию</div>
+            </div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+        <button id="pingTestBtn" class="ping-test-btn" onclick="runSelectedPingTest()">Тест пинга</button>
+      </div>
+    </section>
+
+    <!-- Страница 2: Серверы -->
+    <section id="page-servers" class="page">
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="text" placeholder="Поиск сервера..." oninput="renderServers()">
+        <button id="pingAllTopBtn" class="icon-btn" onclick="pingAllServers()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 14l4-4"></path>
+            <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-header">
+          <div>
+            <div id="subTitle" class="sub-name">SKILL VPN</div>
+            <div id="subUpdated" class="sub-meta-time">Нажмите «+» сверху, чтобы добавить подписку</div>
+          </div>
+          <div class="sub-actions">
+            <button id="refreshSubBtn" class="mini-btn" onclick="refreshSubscription()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+            <button class="mini-btn" onclick="openSubModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle><circle cx="5" cy="12" r="1.5"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sub-stats">
+          <div id="statsGridWrap" class="stats-grid" style="display:none;">
+            <div class="stat-cell">
+              <span class="stat-label">Активна до</span>
+              <span id="statExpire" class="stat-val accent">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Трафик</span>
+              <span id="statTraffic" class="stat-val">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Устройства</span>
+              <span id="statDevices" class="stat-val">—</span>
+            </div>
+          </div>
+          <div id="progressWrap" class="progress-track" style="display:none;">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="announceBox" class="announce-box" style="display:none;"></div>
+
+          <button class="renew-btn" onclick="openRenewBot()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span>Продлить подписку • @skill_vpn2_bot</span>
+          </button>
+        </div>
+
+        <div id="serverList" class="server-list">
+          <div class="empty-state">Подписка не загружена</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Страница 3: Настройки и Дизайн -->
+    <section id="page-settings" class="page">
+      <div class="subtabs">
+        <button id="subtab-general" class="subtab-btn active" onclick="switchSettingsSubtab('general')">Основные</button>
+        <button id="subtab-design" class="subtab-btn" onclick="switchSettingsSubtab('design')">Дизайн</button>
+      </div>
+
+      <div id="pane-general" class="settings-pane active">
+        <div class="settings-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">DNS-сервер</div>
+              <div class="setting-desc">Резолвер доменов внутри туннеля</div>
+            </div>
+            <select id="setDns" class="setting-select" onchange="onSettingsChanged()">
+              <option value="1.1.1.1">Cloudflare</option>
+              <option value="8.8.8.8">Google</option>
+              <option value="9.9.9.9">Quad9</option>
+              <option value="94.140.14.14">AdGuard</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">MTU туннеля</div>
+              <div class="setting-desc">Снизьте до 1420 или 1280 при проблемах</div>
+            </div>
+            <select id="setMtu" class="setting-select" onchange="onSettingsChanged()">
+              <option value="1500">1500</option>
+              <option value="1420">1420</option>
+              <option value="1280">1280</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Sniffing трафика</div>
+              <div class="setting-desc">HTTP / TLS / QUIC</div>
+            </div>
+            <label class="switch">
+              <input id="setSniffing" type="checkbox" onchange="onSettingsChanged()">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Автообновление подписки</div>
+              <div class="setting-desc">Обновление списка серверов</div>
+            </div>
+            <select id="setAutoUpdate" class="setting-select" onchange="onSettingsChanged()">
+              <option value="3">3 часа</option>
+              <option value="1">1 час</option>
+              <option value="6">6 часов</option>
+              <option value="12">12 часов</option>
+              <option value="24">24 часа</option>
+              <option value="0">Выкл</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Уровень логов</div>
+              <div class="setting-desc">Подробность журнала Xray</div>
+            </div>
+            <select id="setLogLevel" class="setting-select" onchange="onSettingsChanged()">
+              <option value="warning">Warning</option>
+              <option value="info">Info</option>
+              <option value="debug">Debug</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="pane-design" class="settings-pane">
+        <div class="design-card">
+          <div>
+            <div class="design-title">Тема оформления</div>
+            <div class="design-sub">Чёрная или белая тема интерфейса</div>
+          </div>
+          <div class="grid-2">
+            <button id="theme-dark" class="chip-btn" onclick="setDesign('theme', 'dark')">🌑 Чёрная</button>
+            <button id="theme-light" class="chip-btn" onclick="setDesign('theme', 'light')">☀️ Белая</button>
+          </div>
+        </div>
+
+        <div class="design-card">
+          <div>
+            <div class="design-title">Цвет клиента</div>
+            <div class="design-sub">Готовый акцент или свой цвет в палитре</div>
+          </div>
+          <div class="color-row">
+            <button class="color-swatch" data-color="#6ee7a8" style="background:#6ee7a8" onclick="setDesign('accent', '#6ee7a8')"></button>
+            <button class="color-swatch" data-color="#6085ff" style="background:#6085ff" onclick="setDesign('accent', '#6085ff')"></button>
+            <button class="color-swatch" data-color="#a855f7" style="background:#a855f7" onclick="setDesign('accent', '#a855f7')"></button>
+            <button class="color-swatch" data-color="#ec4899" style="background:#ec4899" onclick="setDesign('accent', '#ec4899')"></button>
+            <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b" onclick="setDesign('accent', '#f59e0b')"></button>
+            <button class="color-swatch" data-color="#ef4444" style="background:#ef4444" onclick="setDesign('accent', '#ef4444')"></button>
+            <label class="custom-color-btn">
+              <span id="customColorPreview" class="custom-color-preview"></span>
+              <span>Свой</span>
+              <input id="customColorInput" type="color" value="#7c3aed" oninput="setDesign('accent', this.value)">
+            </label>
+          </div>
+        </div>
+
+        <div class="design-card row-card">
+          <div>
+            <div class="design-title">Стиль «Стекло»</div>
+            <div id="glassSubtext" class="design-sub">Обычный стиль карточек</div>
+          </div>
+          <label class="switch">
+            <input id="setGlass" type="checkbox" onchange="setDesign('glass', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="design-card">
+          <div>
+            <div class="design-title">Эффекты нажатия (10 стилей)</div>
+            <div class="design-sub">Анимация при каждом касании экрана</div>
+          </div>
+          <div class="grid-3">
+            <button class="chip-btn" data-fx="none" onclick="setDesign('click_effect', 'none')">Выкл</button>
+            <button class="chip-btn" data-fx="wave" onclick="setDesign('click_effect', 'wave')">🌊 Волна</button>
+            <button class="chip-btn" data-fx="sparks" onclick="setDesign('click_effect', 'sparks')">✨ Искры</button>
+            <button class="chip-btn" data-fx="hearts" onclick="setDesign('click_effect', 'hearts')">❤️ Сердца</button>
+            <button class="chip-btn" data-fx="stars" onclick="setDesign('click_effect', 'stars')">⭐ Звёзды</button>
+            <button class="chip-btn" data-fx="sakura" onclick="setDesign('click_effect', 'sakura')">🌸 Сакура</button>
+            <button class="chip-btn" data-fx="flame" onclick="setDesign('click_effect', 'flame')">🔥 Пламя</button>
+            <button class="chip-btn" data-fx="ice" onclick="setDesign('click_effect', 'ice')">❄️ Льдинки</button>
+            <button class="chip-btn" data-fx="pumpkins" onclick="setDesign('click_effect', 'pumpkins')">🎃 Тыквы</button>
+          </div>
+          <div class="grid-2">
+            <button class="chip-btn" data-fx="coins" onclick="setDesign('click_effect', 'coins')">🪙 Монеты</button>
+            <button class="chip-btn" data-fx="neon" onclick="setDesign('click_effect', 'neon')">💠 Неон</button>
+          </div>
+        </div>
+
+        <div class="design-card">
+          <div>
+            <div class="design-title">Атмосфера и эффекты на фоне</div>
+            <div class="design-sub">Полное преображение интерфейса и погода</div>
+          </div>
+          <div class="grid-2">
+            <button class="chip-btn" data-atmo-btn="none" onclick="setDesign('atmosphere', 'none')">Выкл</button>
+            <button class="chip-btn" data-atmo-btn="blizzard" onclick="setDesign('atmosphere', 'blizzard')">🌨️ Метель</button>
+            <button class="chip-btn" data-atmo-btn="halloween" onclick="setDesign('atmosphere', 'halloween')">🎃 Halloween</button>
+            <button class="chip-btn" data-atmo-btn="summer" onclick="setDesign('atmosphere', 'summer')">☀️ Летний</button>
+            <button class="chip-btn" data-atmo-btn="snow" onclick="setDesign('atmosphere', 'snow')">❄️ Снегопад</button>
+            <button class="chip-btn" data-atmo-btn="leaves" onclick="setDesign('atmosphere', 'leaves')">🍂 Листопад</button>
+            <button class="chip-btn span-2" data-atmo-btn="rain" onclick="setDesign('atmosphere', 'rain')">🌧️ Дождь</button>
+          </div>
+        </div>
+
+        <button class="reset-design-btn" onclick="resetDesign()">Сбросить дизайн по умолчанию</button>
+      </div>
+    </section>
+
+    <!-- Страница 4: Логи -->
+    <section id="page-logs" class="page">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:16px; font-weight:700;">Логи туннеля</span>
+        <button class="btn-ghost" style="padding:6px 12px;" onclick="loadLogs()">Обновить</button>
+      </div>
+      <div id="logBox" class="log-box">Загрузка...</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="nav-home" class="nav-item active" onclick="switchPage('home')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line>
+      </svg>
+      <span>VPN</span>
+    </button>
+    <button id="nav-servers" class="nav-item" onclick="switchPage('servers')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18"></path>
+      </svg>
+      <span>Серверы</span>
+    </button>
+    <button id="nav-settings" class="nav-item" onclick="switchPage('settings')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Настройки</span>
+    </button>
+    <button id="nav-logs" class="nav-item" onclick="switchPage('logs')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      <span>Логи</span>
+    </button>
+  </nav>
+</div>
+
+<div id="subModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Подписка SKILL VPN</h3>
+    <input id="modalSubUrl" type="url" placeholder="https://...">
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeSubModal()">Отмена</button>
+      <button class="btn-primary" onclick="submitSubModal()">Загрузить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const RENEW_BOT_URL = "https://t.me/skill_vpn2_bot";
+  let _callSeq = 1;
+  const _pending = {};
+
+  function callNative(method, ...args) {
+    return new Promise((resolve) => {
+      const id = _callSeq++;
+      _pending[id] = resolve;
+      window.webkit.messageHandlers.skillvpn.postMessage({ id, method, args });
+    });
+  }
+  window.__iosResolve = function(id, payload) {
+    if (_pending[id]) {
+      _pending[id](payload);
+      delete _pending[id];
+    }
+  };
+
+  let isConnected = false;
+  let isConnecting = false;
+  let servers = [];
+  let selectedId = 0;
+  let pings = {};
+  let subMeta = {};
+  let settings = {
+    sub_url: "", dns: "1.1.1.1", mtu: 1500, sniffing: true,
+    auto_update_hours: 3, log_level: "warning",
+    theme: "dark", accent: "#7c3aed", glass: false,
+    click_effect: "none", atmosphere: "none"
+  };
+  let lastAutoUpdateTs = Date.now();
+  let timerInterval = null;
+  let seconds = 0;
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function hexToRgb(hex) {
+    const clean = String(hex || "#7c3aed").replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+    const n = parseInt(full, 16);
+    if (isNaN(n)) return { r: 124, g: 58, b: 237 };
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  function mixRgb(c, t, r) {
+    return `rgb(${Math.round(c.r+(t.r-c.r)*r)}, ${Math.round(c.g+(t.g-c.g)*r)}, ${Math.round(c.b+(t.b-c.b)*r)})`;
+  }
+  function getFlagSvg(code, size = 30) {
+    const flags = {
+      de: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="24" height="8" fill="#111"/><rect y="8" width="24" height="8" fill="#dd0000"/><rect y="16" width="24" height="8" fill="#ffce00"/></svg>`,
+      pl: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="24" height="12" fill="#fff"/><rect y="12" width="24" height="12" fill="#dc143c"/></svg>`,
+      nl: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="24" height="8" fill="#ae1c28"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#21468b"/></svg>`,
+      fr: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="8" height="24" fill="#002395"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#ed2939"/></svg>`,
+      fi: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><rect x="6" width="5" height="24" fill="#003580"/><rect y="9.5" width="24" height="5" fill="#003580"/></svg>`,
+      us: `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect width="24" height="24" fill="#b22234"/><rect y="4" width="24" height="3" fill="#fff"/><rect y="10" width="24" height="3" fill="#fff"/><rect y="16" width="24" height="3" fill="#fff"/><rect width="11" height="12" fill="#3c3b6e"/></svg>`,
+      auto: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" fill="#2e1065"/><circle cx="12" cy="12" r="7" stroke="#a78bfa" stroke-width="1.8"/><path d="M5 12h14M12 5a10 10 0 0 1 0 14M12 5a10 10 0 0 0 0 14" stroke="#a78bfa" stroke-width="1.5"/></svg>`,
+      globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" fill="#1e1b4b"/><circle cx="12" cy="12" r="7" stroke="#818cf8" stroke-width="1.8"/><path d="M5 12h14" stroke="#818cf8" stroke-width="1.5"/></svg>`
+    };
+    return flags[code] || flags.globe;
+  }
+
+  function switchPage(p) {
+    ["home", "servers", "settings", "logs"].forEach(id => {
+      document.getElementById("page-" + id).classList.toggle("active", id === p);
+      document.getElementById("nav-" + id).classList.toggle("active", id === p);
+    });
+    if (p === "logs") loadLogs();
+  }
+  function switchSettingsSubtab(sub) {
+    ["general", "design"].forEach(s => {
+      document.getElementById("pane-" + s).classList.toggle("active", s === sub);
+      document.getElementById("subtab-" + s).classList.toggle("active", s === sub);
+    });
+  }
+  function openSubModal() {
+    document.getElementById("modalSubUrl").value = settings.sub_url || "";
+    document.getElementById("subModal").classList.add("open");
+  }
+  function closeSubModal() { document.getElementById("subModal").classList.remove("open"); }
+  async function submitSubModal() {
+    const url = document.getElementById("modalSubUrl").value.trim();
+    if (!url) return;
+    closeSubModal();
+    await refreshSubscription(url);
+  }
+  function openRenewBot() { callNative("open_url", RENEW_BOT_URL); }
+
+  function setStatus(mainText, type = "", subText = "") {
+    const m = document.getElementById("statusMain");
+    const s = document.getElementById("statusSub");
+    m.innerText = mainText;
+    m.className = "status-main " + type;
+    if (subText !== null) s.innerText = subText;
+  }
+  function startTimer() {
+    seconds = 0;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      seconds++;
+      const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      document.getElementById("statusSub").innerText = `${h}:${m}:${s}`;
+    }, 1000);
+  }
+  function stopTimer() { clearInterval(timerInterval); }
+
+  window.onNativeVpnStatus = function(st) {
+    const ring = document.getElementById("powerRing");
+    const btn = document.getElementById("powerBtn");
+    if (st === "connected") {
+      isConnected = true; isConnecting = false;
+      ring.classList.remove("connecting"); ring.classList.add("connected");
+      btn.classList.add("connected");
+      setStatus("Подключено", "ok", "00:00:00");
+      startTimer();
+    } else if (st === "connecting") {
+      isConnecting = true;
+      ring.classList.remove("connected"); ring.classList.add("connecting");
+      btn.classList.remove("connected");
+      setStatus("Подключение...", "", "Настройка туннеля");
+    } else {
+      isConnected = false; isConnecting = false;
+      stopTimer();
+      ring.classList.remove("connected", "connecting");
+      btn.classList.remove("connected");
+      setStatus("Отключено", "", "Нажмите для подключения");
+    }
+  };
+
+  function renderSubMeta() {
+    document.getElementById("subTitle").innerText = subMeta.title || "SKILL VPN";
+    const hrs = Number(settings.auto_update_hours || 0);
+    const autoText = hrs > 0 ? `Автообновление - ${hrs}ч.` : "Автообновление выкл.";
+    document.getElementById("subUpdated").innerText = subMeta.updated_at ? `${subMeta.updated_at} | ${autoText}` : autoText;
+
+    const grid = document.getElementById("statsGridWrap");
+    if (servers.length) {
+      grid.style.display = "grid";
+      document.getElementById("statExpire").innerText = subMeta.expire_text || "Бессрочно";
+      document.getElementById("statTraffic").innerText = subMeta.traffic_text || "—";
+      document.getElementById("statDevices").innerText = subMeta.devices_text || "—";
+
+      const pWrap = document.getElementById("progressWrap");
+      if (subMeta.total_bytes > 0) {
+        pWrap.style.display = "block";
+        document.getElementById("progressFill").style.width = `${subMeta.traffic_percent || 0}%`;
+      } else { pWrap.style.display = "none"; }
+
+      const ann = document.getElementById("announceBox");
+      if (subMeta.announce) { ann.style.display = "block"; ann.innerText = subMeta.announce; }
+      else { ann.style.display = "none"; }
+    } else {
+      grid.style.display = "none";
+      document.getElementById("progressWrap").style.display = "none";
+      document.getElementById("announceBox").style.display = "none";
+    }
+  }
+
+  function updateSelectedPreview() {
+    const srv = servers.find(s => s.id === selectedId);
+    document.getElementById("selectedFlag").innerHTML = getFlagSvg(srv ? srv.country : "globe", 30);
+    document.getElementById("selectedName").innerText = srv ? srv.name : "Сервер не выбран";
+    document.getElementById("selectedMeta").innerText = srv ? srv.meta : "Нажмите, чтобы выбрать локацию";
+  }
+
+  function formatPingBadge(sid) {
+    const val = pings[String(sid)];
+    if (val === undefined) return "";
+    if (val === "loading") return `<span class="ping-badge">...</span>`;
+    if (val < 0) return `<span class="ping-badge bad">Таймаут</span>`;
+    const cls = val < 120 ? "good" : (val < 260 ? "mid" : "bad");
+    return `<span class="ping-badge ${cls}">${val} мс</span>`;
+  }
+
+  function renderServers() {
+    const box = document.getElementById("serverList");
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    if (!servers.length) {
+      box.innerHTML = '<div class="empty-state">Подписка не загружена. Нажмите «+» сверху.</div>';
+      updateSelectedPreview();
+      return;
+    }
+    const filtered = servers.filter(s => !q || s.name.toLowerCase().includes(q) || s.meta.toLowerCase().includes(q));
+    box.innerHTML = filtered.map(s => `
+      <div class="server-row ${s.id === selectedId ? 'selected' : ''}" onclick="selectServer(${s.id})">
+        <div class="srv-left">
+          <div class="flag-badge">${getFlagSvg(s.country, 30)}</div>
+          <div class="srv-info">
+            <div class="srv-name">${escapeHtml(s.name)}</div>
+            <div class="srv-meta">${escapeHtml(s.meta)}</div>
+          </div>
+        </div>
+        <div class="srv-right">${formatPingBadge(s.id)}</div>
+      </div>
+    `).join("") || '<div class="empty-state">Ничего не найдено</div>';
+    updateSelectedPreview();
+  }
+
+  async function selectServer(id) {
+    selectedId = id;
+    renderServers();
+    document.getElementById("pingTestBtn").innerText = "Тест пинга";
+    switchPage("home");
+    if (isConnected) await connectNow();
+  }
+
+  async function refreshSubscription(customUrl = "", silent = false) {
+    const btn = document.getElementById("refreshSubBtn");
+    btn.classList.add("spinning");
+    try {
+      const res = await callNative("load_subscription", customUrl || settings.sub_url || "");
+      if (res.ok) {
+        if (customUrl) settings.sub_url = customUrl;
+        servers = res.servers || [];
+        subMeta = res.meta || {};
+        lastAutoUpdateTs = Date.now();
+        if (!servers.some(s => s.id === selectedId) && servers.length) selectedId = servers[0].id;
+        renderSubMeta();
+        renderServers();
+        pingAllServers();
+      } else if (!silent) {
+        setStatus(res.error || "Ошибка загрузки", "err", "");
+      }
+    } finally {
+      btn.classList.remove("spinning");
+    }
+  }
+
+  async function pingAllServers() {
+    if (!servers.length) return;
+    const btn = document.getElementById("pingAllTopBtn");
+    btn.classList.add("spinning");
+    servers.forEach(s => { pings[String(s.id)] = "loading"; });
+    renderServers();
+    try {
+      const res = await callNative("ping_all_servers");
+      if (res.ok && res.pings) { pings = res.pings; renderServers(); }
+    } finally {
+      btn.classList.remove("spinning");
+    }
+  }
+
+  async function runSelectedPingTest() {
+    if (!servers.length) return;
+    const btn = document.getElementById("pingTestBtn");
+    btn.disabled = true; btn.innerText = "Проверка...";
+    try {
+      const res = await callNative("ping_selected", selectedId);
+      if (res.ok && res.ms > 0) {
+        pings[String(selectedId)] = res.ms;
+        renderServers();
+        btn.innerText = `Пинг: ${res.ms} мс`;
+      } else {
+        pings[String(selectedId)] = -1;
+        renderServers();
+        btn.innerText = "Нет ответа";
+      }
+    } finally { btn.disabled = false; }
+  }
+
+  async function connectNow() {
+    if (!servers.length) { openSubModal(); return; }
+    window.onNativeVpnStatus("connecting");
+    const res = await callNative("connect", selectedId);
+    if (!res.ok) {
+      window.onNativeVpnStatus("disconnected");
+      setStatus(res.error || "Ошибка подключения", "err", "");
+    }
+  }
+
+  async function toggleVpn() {
+    if (isConnecting) return;
+    if (!isConnected) await connectNow();
+    else await callNative("disconnect");
+  }
+
+  function applyDesign() {
+    const theme = settings.theme === "light" ? "light" : "dark";
+    const accent = settings.accent || "#7c3aed";
+    const glass = Boolean(settings.glass);
+    const fx = settings.click_effect || "none";
+    const atmo = settings.atmosphere || "none";
+
+    document.body.dataset.theme = theme;
+    document.body.dataset.atmo = atmo;
+    document.body.classList.toggle("glass-mode", glass);
+
+    const rgb = hexToRgb(accent);
+    const r = document.documentElement.style;
+    r.setProperty("--accent", accent);
+    r.setProperty("--accent-rgb", `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+    r.setProperty("--accent-light", mixRgb(rgb, {r:255,g:255,b:255}, 0.32));
+    r.setProperty("--accent-dark", mixRgb(rgb, {r:0,g:0,b:0}, 0.22));
+    r.setProperty("--accent-glow", `rgba(${rgb.r},${rgb.g},${rgb.b},0.42)`);
+    r.setProperty("--accent-soft", `rgba(${rgb.r},${rgb.g},${rgb.b},0.16)`);
+    r.setProperty("--border", `rgba(${rgb.r},${rgb.g},${rgb.b},0.28)`);
+
+    document.getElementById("theme-dark").classList.toggle("active", theme === "dark");
+    document.getElementById("theme-light").classList.toggle("active", theme === "light");
+    document.querySelectorAll(".color-swatch").forEach(el => el.classList.toggle("active", (el.dataset.color||"").toLowerCase() === accent.toLowerCase()));
+    document.getElementById("customColorInput").value = accent;
+    document.getElementById("customColorPreview").style.background = accent;
+    document.getElementById("setGlass").checked = glass;
+    document.getElementById("glassSubtext").innerText = glass ? "Полупрозрачные карточки с размытием" : "Обычный стиль карточек";
+    document.querySelectorAll("[data-fx]").forEach(el => el.classList.toggle("active", el.dataset.fx === fx));
+    document.querySelectorAll("[data-atmo-btn]").forEach(el => el.classList.toggle("active", el.dataset.atmoBtn === atmo));
+    initAtmosphere(atmo);
+  }
+
+  async function setDesign(k, v) {
+    settings[k] = v;
+    applyDesign();
+    await callNative("save_settings", settings);
+  }
+  async function resetDesign() {
+    Object.assign(settings, { theme: "dark", accent: "#7c3aed", glass: false, click_effect: "none", atmosphere: "none" });
+    applyDesign();
+    await callNative("save_settings", settings);
+  }
+
+  async function onSettingsChanged() {
+    settings.dns = document.getElementById("setDns").value;
+    settings.mtu = Number(document.getElementById("setMtu").value);
+    settings.sniffing = document.getElementById("setSniffing").checked;
+    settings.auto_update_hours = Number(document.getElementById("setAutoUpdate").value);
+    settings.log_level = document.getElementById("setLogLevel").value;
+    await callNative("save_settings", settings);
+    renderSubMeta();
+    if (isConnected) await connectNow();
+  }
+
+  async function loadLogs() {
+    const res = await callNative("get_logs");
+    const box = document.getElementById("logBox");
+    box.innerText = res.logs || "";
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ================== CANVAS FX (ПОГОДА + 10 ЭФФЕКТОВ НАЖАТИЯ) ================== */
+  const canvas = document.getElementById("fxCanvas");
+  const ctx = canvas.getContext("2d");
+  let W = window.innerWidth, H = window.innerHeight;
+  let atmoParticles = [], clickParticles = [], currentAtmo = "none", rafId = null;
+
+  function resizeCanvas() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function createAtmoParticle(mode, randomY = false) {
+    const y = randomY ? Math.random() * H : -20;
+    if (mode === "snow") return { x: Math.random()*W, y, r: 1.5+Math.random()*2.8, vx: (Math.random()-0.5)*0.5, vy: 0.7+Math.random()*1.3, a: 0.4+Math.random()*0.4, wobble: Math.random()*6.28 };
+    if (mode === "blizzard") return { x: Math.random()*(W+160)-160, y, r: 1.4+Math.random()*2.4, vx: 4+Math.random()*3.5, vy: 2.5+Math.random()*2.8, a: 0.4+Math.random()*0.4 };
+    if (mode === "rain") return { x: Math.random()*(W+100)-50, y, len: 12+Math.random()*14, vx: -1.4, vy: 11+Math.random()*5, a: 0.25+Math.random()*0.3 };
+    if (mode === "leaves") {
+      const c = ["#f97316","#ea580c","#eab308","#dc2626","#d97706"];
+      return { x: Math.random()*W, y, size: 5+Math.random()*5, vx: (Math.random()-0.5)*1, vy: 0.9+Math.random()*1.1, rot: Math.random()*6.28, vr: (Math.random()-0.5)*0.05, color: c[Math.floor(Math.random()*c.length)], a: 0.72, wobble: Math.random()*6.28 };
+    }
+    if (mode === "summer") return { x: Math.random()*W, y: randomY ? Math.random()*H : H+15, r: 2+Math.random()*4, vx: (Math.random()-0.5)*0.4, vy: -(0.3+Math.random()*0.7), a: 0.25+Math.random()*0.35, phase: Math.random()*6.28 };
+    if (mode === "halloween") {
+      const isBat = Math.random() < 0.25;
+      return { isBat, x: isBat ? (Math.random()<0.5?-25:W+25) : Math.random()*W, y: randomY ? Math.random()*H : (isBat ? Math.random()*H*0.7 : H+10), vx: isBat ? (Math.random()<0.5?1.3:-1.3) : (Math.random()-0.5)*0.4, vy: isBat ? (Math.random()-0.5)*0.4 : -(0.5+Math.random()*0.9), size: isBat ? 8+Math.random()*5 : 2+Math.random()*2.5, phase: Math.random()*6.28, a: 0.65 };
+    }
+    return null;
+  }
+
+  function initAtmosphere(mode) {
+    currentAtmo = mode; atmoParticles = [];
+    const counts = { snow: 42, blizzard: 65, rain: 70, leaves: 22, summer: 28, halloween: 26 };
+    for (let i = 0; i < (counts[mode] || 0); i++) atmoParticles.push(createAtmoParticle(mode, true));
+    ensureLoop();
+  }
+
+  function spawnClickEffect(x, y, type) {
+    if (!type || type === "none") return;
+    const accent = settings.accent || "#7c3aed";
+    if (type === "wave") {
+      clickParticles.push({ kind: "wave", x, y, r: 4, maxR: 50, life: 1, decay: 0.036, color: accent });
+      clickParticles.push({ kind: "wave", x, y, r: 1, maxR: 30, life: 0.85, decay: 0.044, color: "#fff" });
+    } else if (type === "neon") {
+      clickParticles.push({ kind: "wave", x, y, r: 3, maxR: 44, life: 1, decay: 0.04, color: "#22d3ee" });
+      for (let i = 0; i < 10; i++) {
+        const a = (Math.PI*2*i)/10; const s = 2+Math.random()*3;
+        clickParticles.push({ kind: "neon", x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, size: 3+Math.random()*2.5, rot: 0, vr: 0.1, life: 1, decay: 0.034, color: i%2?"#22d3ee":accent });
+      }
+    } else {
+      const cnt = type === "sparks" ? 14 : 8;
+      for (let i = 0; i < cnt; i++) {
+        const a = Math.random()*Math.PI*2; const s = 1.3+Math.random()*3;
+        const p = { kind: type, x, y, vx: Math.cos(a)*s, vy: (type==="hearts"||type==="flame")?-(1.4+Math.random()*2.4):Math.sin(a)*s-(type==="coins"?2.2:0), size: 5+Math.random()*4.5, rot: Math.random()*6.28, vr: (Math.random()-0.5)*0.16, life: 1, decay: 0.022+Math.random()*0.014, color: accent };
+        if (type === "sparks") { p.size = 2+Math.random()*2.2; p.color = i%2?"#fde047":accent; }
+        if (type === "flame") p.color = ["#f97316","#ef4444","#facc15"][i%3];
+        if (type === "ice") p.color = ["#38bdf8","#bae6fd","#e0f2fe"][i%3];
+        if (type === "sakura") p.color = ["#f9a8d4","#f472b6","#fbcfe8"][i%3];
+        clickParticles.push(p);
+      }
+    }
+    ensureLoop();
+  }
+
+  document.addEventListener("pointerdown", e => {
+    if (settings.click_effect && settings.click_effect !== "none") spawnClickEffect(e.clientX, e.clientY, settings.click_effect);
+  });
+
+  function drawStar(cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a1 = (i*2*Math.PI)/5 - Math.PI/2, a2 = a1 + Math.PI/5;
+      ctx.lineTo(cx+Math.cos(a1)*r, cy+Math.sin(a1)*r);
+      ctx.lineTo(cx+Math.cos(a2)*r*0.45, cy+Math.sin(a2)*r*0.45);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function drawHeart(cx, cy, s) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy+s*0.35);
+    ctx.bezierCurveTo(cx-s, cy-s*0.4, cx-s*0.5, cy-s, cx, cy-s*0.35);
+    ctx.bezierCurveTo(cx+s*0.5, cy-s, cx+s, cy-s*0.4, cx, cy+s*0.35);
+    ctx.fill();
+  }
+  function drawBat(cx, cy, s, w) {
+    const dy = Math.sin(w)*s*0.45;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo(cx-s*0.7, cy-s*0.6+dy, cx-s*1.3, cy+dy);
+    ctx.quadraticCurveTo(cx-s*0.5, cy+s*0.2, cx, cy+s*0.2);
+    ctx.quadraticCurveTo(cx+s*0.5, cy+s*0.2, cx+s*1.3, cy+dy);
+    ctx.quadraticCurveTo(cx+s*0.7, cy-s*0.6+dy, cx, cy);
+    ctx.fill();
+  }
+
+  function tickFx() {
+    ctx.clearRect(0, 0, W, H);
+    const isLight = settings.theme === "light";
+    for (const p of atmoParticles) {
+      ctx.save();
+      if (currentAtmo === "snow") {
+        p.wobble += 0.025; p.x += p.vx + Math.sin(p.wobble)*0.4; p.y += p.vy;
+        if (p.y > H+10) { p.y = -10; p.x = Math.random()*W; }
+        ctx.fillStyle = isLight ? `rgba(100,149,237,${p.a})` : `rgba(240,249,255,${p.a})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      } else if (currentAtmo === "blizzard") {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > H+10 || p.x > W+20) { p.y = -10; p.x = Math.random()*(W+200)-200; }
+        ctx.strokeStyle = isLight ? `rgba(56,189,248,${p.a})` : `rgba(224,242,254,${p.a})`;
+        ctx.lineWidth = p.r*0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x-p.vx*2, p.y-p.vy*2); ctx.stroke();
+      } else if (currentAtmo === "rain") {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > H+20) { p.y = -20; p.x = Math.random()*(W+120)-60; }
+        ctx.strokeStyle = isLight ? `rgba(37,99,235,${p.a})` : `rgba(147,197,253,${p.a})`;
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x+p.vx*1.4, p.y+p.len); ctx.stroke();
+      } else if (currentAtmo === "leaves") {
+        p.wobble += 0.03; p.rot += p.vr; p.x += p.vx + Math.sin(p.wobble)*0.8; p.y += p.vy;
+        if (p.y > H+20) { p.y = -20; p.x = Math.random()*W; }
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size*0.5, 0, 0, Math.PI*2); ctx.fill();
+      } else if (currentAtmo === "summer") {
+        p.phase += 0.03; p.x += p.vx + Math.sin(p.phase)*0.25; p.y += p.vy;
+        if (p.y < -15) { p.y = H+15; p.x = Math.random()*W; }
+        ctx.fillStyle = `rgba(253,224,71,${p.a*(0.65+0.35*Math.sin(p.phase*1.5))})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      } else if (currentAtmo === "halloween") {
+        p.phase += 0.14; p.x += p.vx; p.y += p.vy;
+        if (p.isBat) {
+          if (p.x < -40 || p.x > W+40) { p.x = p.vx>0?-25:W+25; p.y = Math.random()*H*0.7; }
+          ctx.fillStyle = isLight ? "rgba(30,27,75,0.5)" : "rgba(15,10,28,0.85)";
+          drawBat(p.x, p.y, p.size, p.phase);
+        } else {
+          if (p.y < -15) { p.y = H+15; p.x = Math.random()*W; }
+          ctx.fillStyle = `rgba(249,115,22,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    for (let i = clickParticles.length - 1; i >= 0; i--) {
+      const p = clickParticles[i];
+      p.life -= p.decay;
+      if (p.life <= 0) { clickParticles.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+      if (p.kind === "wave") {
+        p.r += (p.maxR - p.r) * 0.14; ctx.strokeStyle = p.color; ctx.lineWidth = 2.2*p.life;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.stroke();
+      } else {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.kind==="sparks"||p.kind==="coins"||p.kind==="pumpkins") p.vy += 0.12;
+        if (p.kind==="sakura") { p.vy += 0.04; p.vx *= 0.98; }
+        if (p.kind === "sparks" || p.kind === "flame") {
+          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size*0.8, 0, Math.PI*2); ctx.fill();
+        } else if (p.kind === "hearts") { ctx.fillStyle = "#f43f5e"; drawHeart(p.x, p.y, p.size); }
+        else if (p.kind === "stars") { ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = "#facc15"; drawStar(0,0,p.size); }
+        else if (p.kind === "sakura") { ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0,0,p.size,p.size*0.55,0,0,Math.PI*2); ctx.fill(); }
+        else if (p.kind === "ice") { ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(0,-p.size); ctx.lineTo(p.size*0.65,0); ctx.lineTo(0,p.size); ctx.lineTo(-p.size*0.65,0); ctx.closePath(); ctx.fill(); }
+        else if (p.kind === "pumpkins") { ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.size,p.size*0.75,0,0,Math.PI*2); ctx.fill(); }
+        else if (p.kind === "coins") { const sq = Math.max(0.2, Math.abs(Math.cos(p.rot*2))); ctx.translate(p.x,p.y); ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.ellipse(0,0,p.size*0.8*sq,p.size*0.8,0,0,Math.PI*2); ctx.fill(); }
+        else if (p.kind === "neon") { ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size); }
+      }
+      ctx.restore();
+    }
+
+    if (atmoParticles.length > 0 || clickParticles.length > 0) rafId = requestAnimationFrame(tickFx);
+    else rafId = null;
+  }
+  function ensureLoop() { if (!rafId && (atmoParticles.length > 0 || clickParticles.length > 0)) rafId = requestAnimationFrame(tickFx); }
+
+  setInterval(() => {
+    const hrs = Number(settings.auto_update_hours || 0);
+    if (hrs > 0 && settings.sub_url && (Date.now() - lastAutoUpdateTs >= hrs * 3600 * 1000)) {
+      refreshSubscription(settings.sub_url, true);
+    }
+  }, 60000);
+
+  async function initApp() {
+    const data = await callNative("init_app");
+    if (data.settings) Object.assign(settings, data.settings);
+    document.getElementById("setDns").value = settings.dns || "1.1.1.1";
+    document.getElementById("setMtu").value = String(settings.mtu || 1500);
+    document.getElementById("setSniffing").checked = Boolean(settings.sniffing);
+    document.getElementById("setAutoUpdate").value = String(settings.auto_update_hours ?? 3);
+    document.getElementById("setLogLevel").value = settings.log_level || "warning";
+    applyDesign();
+
+    if (data.meta) subMeta = data.meta;
+    if (data.servers && data.servers.length) {
+      servers = data.servers;
+      selectedId = servers[0].id;
+    }
+    renderSubMeta();
+    renderServers();
+    if (data.status) window.onNativeVpnStatus(data.status);
+
+    if (servers.length) pingAllServers();
+    else if (!settings.sub_url) openSubModal();
+  }
+
+  window.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>

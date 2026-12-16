@@ -1,0 +1,64 @@
+name: SkillVPN
+options:
+  bundleIdPrefix: com.skillvpn
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+
+packages:
+  LibXray:
+    url: https://github.com/wanliyunyan/LibXray.git
+    branch: main
+  Tun2SocksKit:
+    url: https://github.com/EbrahimTahernejad/Tun2SocksKit.git
+    from: 5.20.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    ENABLE_BITCODE: "NO"
+
+targets:
+  SkillVPN:
+    type: application
+    platform: iOS
+    sources:
+      - path: SkillVPN
+        excludes:
+          - "**/*.plist"
+          - "**/*.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.skillvpn.app
+        PRODUCT_NAME: SKILL VPN
+        INFOPLIST_FILE: SkillVPN/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SkillVPN/SkillVPN.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: PacketTunnel
+        embed: true
+
+  PacketTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PacketTunnel
+        excludes:
+          - "**/*.plist"
+          - "**/*.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.skillvpn.app.tunnel
+        PRODUCT_NAME: PacketTunnel
+        INFOPLIST_FILE: PacketTunnel/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+    dependencies:
+      - package: LibXray
+      - package: Tun2SocksKit
