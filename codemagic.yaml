@@ -1,0 +1,68 @@
+workflows:
+  ios-build:
+    name: Build SKILL VPN iOS (.ipa)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Prepare AppIcon (if icon.png or icon.jpg exists)
+        script: |
+          ICON_DIR="SkillVPN/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          SRC_ICON=""
+          for f in icon.png icon.jpg icon.jpeg; do
+            if [ -f "$f" ]; then SRC_ICON="$f"; break; fi
+          done
+          if [ -n "$SRC_ICON" ]; then
+            sips -s format png -z 1024 1024 "$SRC_ICON" --out "$ICON_DIR/AppIcon.png"
+            printf '{\n  "images": [\n    {\n      "filename": "AppIcon.png",\n      "idiom": "universal",\n      "platform": "ios",\n      "size": "1024x1024"\n    }\n  ],\n  "info": { "author": "xcode", "version": 1 }\n}\n' > "$ICON_DIR/Contents.json"
+          fi
+      - name: Install XcodeGen & generate project
+        script: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+      - name: Resolve Swift Packages
+        script: |
+          xcodebuild -resolvePackageDependencies \
+            -project SkillVPN.xcodeproj \
+            -scheme SkillVPN \
+            -clonedSourcePackagesDirPath .spm
+      - name: Build unsigned .app
+        script: |
+          EXTRA_FLAGS=""
+          if grep -rq "CGoInvoke" .spm 2>/dev/null; then
+            EXTRA_FLAGS="-DLIBXRAY_CGO"
+          fi
+          xcodebuild build \
+            -project SkillVPN.xcodeproj \
+            -scheme SkillVPN \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath .spm \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            OTHER_SWIFT_FLAGS="\$(inherited) $EXTRA_FLAGS"
+      - name: Package unsigned .ipa
+        script: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Error: .app bundle not found"
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry SKILL_VPN_iOS.ipa Payload
+          ls -lh SKILL_VPN_iOS.ipa
+    artifacts:
+      - SKILL_VPN_iOS.ipa
