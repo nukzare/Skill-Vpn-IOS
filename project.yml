@@ -11,7 +11,7 @@ packages:
     branch: main
   Tun2SocksKit:
     url: https://github.com/EbrahimTahernejad/Tun2SocksKit.git
-    from: 5.20.0
+    exact: 5.16.0
 
 settings:
   base:
