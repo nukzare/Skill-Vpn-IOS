@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -34,10 +34,15 @@ jobs:
 
       - name: Resolve Swift Packages
         run: |
+          set -o pipefail
           xcodebuild -resolvePackageDependencies \
             -project SkillVPN.xcodeproj \
             -scheme SkillVPN \
-            -clonedSourcePackagesDirPath .spm
+            -clonedSourcePackagesDirPath .spm 2>&1 | tee spm.log || {
+            echo "=== SPM ERROR ==="
+            grep -iE "error:|failed|checksum|package|version|xcode" spm.log || true
+            exit 1
+          }
 
       - name: Detect LibXray API mode (gomobile vs cgo)
         id: detect
